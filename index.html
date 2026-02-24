@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>给菜菜的专属浪漫</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden; 
+            /* 更加柔和高级的奶绿渐变 */
+            background: linear-gradient(135deg, #cbe6d1, #e6f2e8, #f4f9f4); 
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1; 
+        }
+
+        /* 毛玻璃方框 */
+        .glass-box {
+            position: relative;
+            z-index: 2; 
+            /* 稍微调高白色背景透明度，让里面的深绿色文字更清晰 */
+            background: rgba(255, 255, 255, 0.45); 
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px); 
+            border: 1px solid rgba(255, 255, 255, 0.8); 
+            border-radius: 20px; 
+            padding: 50px 40px; 
+            box-shadow: 0 10px 40px 0 rgba(74, 124, 89, 0.15); /* 阴影改成淡淡的绿色 */
+            text-align: center;
+            
+            width: 85%; 
+            max-width: 500px; 
+            min-height: 480px; 
+            box-sizing: border-box; 
+        }
+
+        /* 顶部名字的样式 */
+        .title {
+            font-size: 3.8em; 
+            font-weight: bold;
+            color: #4a7c59; /* 鼠尾草绿，与奶绿背景同色系 */
+            margin-bottom: 25px;
+            /* 柔和的白色发光，取代之前的粉色发光 */
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            animation: breathe 3s ease-in-out infinite alternate; 
+        }
+
+        /* 柔和的呼吸光感 */
+        @keyframes breathe {
+            from { text-shadow: 0 0 5px rgba(255, 255, 255, 0.5); }
+            to { text-shadow: 0 0 15px rgba(255, 255, 255, 1), 0 0 20px rgba(255, 255, 255, 0.8); }
+        }
+
+        #message-container {
+            margin-top: 30px;
+        }
+
+        /* 浪漫话语单行样式 */
+        .message-line {
+            font-size: 1.4em;
+            color: #3d5a40; /* 略深一点的森林绿，保证阅读清晰 */
+            font-weight: 500;
+            margin: 18px 0; 
+            letter-spacing: 2px;
+            /* 用白色的光晕托底，代替难看的黑灰色阴影 */
+            text-shadow: 0 1px 3px rgba(255, 255, 255, 0.9); 
+            
+            opacity: 0; 
+            transform: translateY(20px);
+            animation: floatUp 2s ease-out forwards; 
+        }
+
+        @keyframes floatUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="glass-box">
+        <div class="title">致 菜菜</div>
+        <div id="message-container"></div>
+    </div>
+
+    <script>
+        /* ================= 文字依次浮现逻辑 ================= */
+        const romanticWords = [
+            "遇见你，是我最美丽的意外",
+            "想陪你走过漫长岁月",
+            "看遍世间的所有风景",
+            "我的世界因为你而闪亮",
+            "永远爱你 ❤️"
+        ];
+
+        const msgContainer = document.getElementById('message-container');
+        
+        romanticWords.forEach((text, index) => {
+            const p = document.createElement('div');
+            p.className = 'message-line';
+            p.innerText = text;
+            
+            p.style.animationDelay = `${0.5 + index * 2}s`; 
+            
+            msgContainer.appendChild(p);
+        });
+
+        /* ================= 背景爱心动画逻辑 ================= */
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Heart {
+            constructor() {
+                this.reset(true); 
+            }
+
+            reset(initial = false) {
+                this.x = Math.random() * width;
+                this.y = initial ? Math.random() * height : height + Math.random() * 50;
+                this.size = Math.random() * 10 + 4; // 爱心稍微调小一点，更精致
+                this.speedY = Math.random() * 1.2 + 0.6; 
+                this.speedX = 0; 
+                this.oscillationOffset = Math.random() * Math.PI * 2;
+                this.oscillationSpeed = Math.random() * 0.015 + 0.01;
+                this.opacity = Math.random() * 0.5 + 0.3; // 透明度调柔和
+
+                // 【关键修改】使用春日花园色系：樱花粉、蜜桃橘、珍珠白、浅芽绿
+                const colorOptions = [
+                    'hsla(350, 80%, 75%, ', // 樱花粉
+                    'hsla(15, 80%, 80%, ',  // 蜜桃橘
+                    'hsla(0, 0%, 95%, ',    // 珍珠白
+                    'hsla(130, 40%, 75%, '  // 浅芽绿
+                ];
+                this.colorStr = colorOptions[Math.floor(Math.random() * colorOptions.length)];
+            }
+
+            update() {
+                this.y -= this.speedY;
+                this.speedX = Math.sin(this.oscillationOffset) * 1.2; 
+                this.x += this.speedX;
+                this.oscillationOffset += this.oscillationSpeed;
+
+                if (this.y < -50) {
+                    this.reset(false);
+                }
+            }
+
+            buildPath(x, y, s) {
+                ctx.beginPath();
+                ctx.moveTo(x, y + s / 4);
+                ctx.quadraticCurveTo(x, y, x + s / 2, y);
+                ctx.quadraticCurveTo(x + s, y, x + s, y + s / 2);
+                ctx.quadraticCurveTo(x + s, y + s, x, y + s * 1.5);
+                ctx.quadraticCurveTo(x - s, y + s, x - s, y + s / 2);
+                ctx.quadraticCurveTo(x - s, y, x - s / 2, y);
+                ctx.quadraticCurveTo(x, y, x, y + s / 4);
+                ctx.closePath();
+            }
+
+            draw() {
+                let x = this.x;
+                let y = this.y;
+                let s = this.size;
+
+                ctx.fillStyle = this.colorStr + (this.opacity * 0.4) + ')';
+                this.buildPath(x, y, s * 1.5);
+                ctx.fill();
+
+                ctx.fillStyle = this.colorStr + this.opacity + ')';
+                this.buildPath(x, y, s);
+                ctx.fill();
+            }
+        }
+
+        const hearts = [];
+        const heartCount = 100; 
+
+        for (let i = 0; i < heartCount; i++) {
+            hearts.push(new Heart());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height); 
+            
+            hearts.forEach(heart => {
+                heart.update();
+                heart.draw();
+            });
+
+            requestAnimationFrame(animate); 
+        }
+
+        animate();
+    </script>
+</body>
+</html>
